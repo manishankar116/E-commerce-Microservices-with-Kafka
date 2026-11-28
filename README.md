@@ -52,3 +52,5 @@ mvn test
 
 Full Architecture of Microservices.
 [![Architecture diagram of manishankar116/e-commerce-microservices-with-kafka](https://gitdiagram.com/manishankar116/e-commerce-microservices-with-kafka/diagram.png)](https://gitdiagram.com/manishankar116/e-commerce-microservices-with-kafka?utm_source=readme&utm_medium=picture)
+
+[![Architecture diagram](https://gitdiagram.com/diagram-badge.svg)](https://gitdiagram.com/manishankar116/e-commerce-microservices-with-kafka?utm_source=readme&utm_medium=badge)
