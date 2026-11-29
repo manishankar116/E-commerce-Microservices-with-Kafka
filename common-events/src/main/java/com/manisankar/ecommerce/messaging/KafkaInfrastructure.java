@@ -82,7 +82,7 @@ public class KafkaInfrastructure {
     KafkaAdmin.NewTopics ecommerceTopics() {
         List<String> names = new ArrayList<>(List.of(Topics.ORDER_CREATED, Topics.PAYMENT_COMPLETED,
                 Topics.PAYMENT_FAILED, Topics.INVENTORY_RESERVED, Topics.INVENTORY_REJECTED,
-                Topics.ORDER_CONFIRMED, Topics.ORDER_CANCELLED));
+                Topics.ORDER_CONFIRMED, Topics.ORDER_CANCELLED, Topics.AUDIT_CREATED));
         List<NewTopic> topics = new ArrayList<>();
         for (String name : names) {
             topics.add(new NewTopic(name, 3, (short) 1));

@@ -11,7 +11,7 @@ docker compose up --build -d
 docker compose ps
 ```
 
-Wait for PostgreSQL, Kafka, and all five services to report healthy/running. If host port `9092` is already taken, set `KAFKA_EXTERNAL_PORT=19092` in `.env` before starting. Postman talks to services on `localhost`; container-to-container Kafka uses `kafka:9092`.
+Wait for PostgreSQL, Kafka, and all five services to report healthy/running. The local `.env` publishes Kafka on host port `19092`; change `KAFKA_EXTERNAL_PORT` if needed. Postman talks to services on `localhost`; container-to-container Kafka uses `kafka:9092`. Host-run services default to `localhost:19092`; if you change the external port, set `KAFKA_EXTERNAL_PORT` in each IDE Run configuration to match `.env`.
 
 All request bodies below use **Body → raw → JSON** in Postman and the `Content-Type: application/json` header. UUIDs in path examples are placeholders: substitute values returned by earlier requests.
 

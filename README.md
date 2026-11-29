@@ -2,15 +2,21 @@
 
 This repository contains five independent Spring Boot applications: Product, Order, Payment, Inventory, and Notification. `common-events` is a small shared library of versioned Kafka event contracts and Kafka infrastructure; it is not an application or a shared database.
 
-## Run locally
+## Run and debug locally
 
-Requirements: Docker Compose and Java 25/Maven 3.9+ for running individual services outside Docker.
+The five services are separate Spring Boot applications. To run them directly from IntelliJ IDEA, configure local PostgreSQL and Kafka, then start each service's `*Application` main class from the Run or Debug gutter. See [Run services from the IDE](docs/LOCAL-IDE-RUN.md) for database setup, service ports, environment variables, and a suggested startup order. This workflow does not use Docker to run the application services.
+
+Requirements for the direct-run workflow: Java 25/Maven 3.9+, PostgreSQL reachable at `localhost:5432`, and Kafka reachable at `localhost:19092` (the host port configured in the local `.env`). PostgreSQL and Kafka must be running regardless of how you start the Spring Boot applications.
+
+## Run the full stack with Docker Compose
+
+Docker Compose remains available if you want to run the services and their infrastructure together:
 
 ```shell
 docker compose up --build
 ```
 
-Services are available on ports 8081-8085. PostgreSQL creates one database per service. Kafka runs as a single-node KRaft broker/controller for local development and is published on host port 9092; set `KAFKA_EXTERNAL_PORT` if that port is already in use. Set `POSTGRES_USER`, `POSTGRES_PASSWORD`, or `PAYMENT_FAIL_ABOVE` in the environment to override local defaults. The default simulated payment processor declines amounts greater than `$1,000,000.00` (change `PAYMENT_FAIL_ABOVE` to exercise this branch).
+Services are available on ports 8081-8085. Kafka is published on host port 9092; set `KAFKA_EXTERNAL_PORT` if that port is already in use. Set `POSTGRES_USER`, `POSTGRES_PASSWORD`, or `PAYMENT_FAIL_ABOVE` in the environment to override local defaults. The default simulated payment processor declines amounts greater than `$1,000,000.00` (change `PAYMENT_FAIL_ABOVE` to exercise this branch).
 
 Compose reads the root `.env` file automatically. Replace the `CHANGE_ME` PostgreSQL values before starting the stack. `.env` is ignored by Git and should not be committed. Kafka is configured without authentication for local development; do not expose this setup to untrusted networks.
 
@@ -33,6 +39,8 @@ The Order Service persists an order as `PENDING` and emits `OrderCreatedEvent`. 
 This is choreography: services react to domain events and no central coordinator invokes each step. An orchestration design would put the transition logic in a dedicated coordinator that commands each participant. Choreography avoids a central runtime dependency here but makes the state transitions and compensation contracts explicit across services.
 
 ## Kafka behavior
+
+The broker exposes separate listeners for Docker and host applications: containers connect to `kafka:9092`, while services started from the IDE connect to `localhost:19092` by default to match the local `.env`. If you change `KAFKA_EXTERNAL_PORT` in `.env`, set the same variable in each IDE Run configuration. This prevents the broker from advertising a Docker-only hostname to host-run clients.
 
 The seven business topics are created with three partitions and replication factor one. Producers serialize strongly typed records as JSON using `KafkaTemplate`; consumers decode the JSON into event DTOs with Jackson. Every event is keyed by `orderId`, so records for a given order stay ordered in one partition. Partitions allow parallel processing across different orders; within one consumer group each partition is assigned to at most one consumer. Payment, Inventory, Order, and Notification use distinct group IDs as needed to independently observe the same topic.
 
